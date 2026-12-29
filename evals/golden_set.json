@@ -1,0 +1,42 @@
+[
+  {
+    "question": "How many days of annual leave after 5 years?",
+    "expected_id": "ksa-labor-annual-leave"
+  },
+  {
+    "question": "كم مدة الإجازة السنوية بعد خمس سنوات؟",
+    "expected_id": "ksa-labor-annual-leave-ar"
+  },
+  {
+    "question": "What is the maximum probation period in Saudi labor law?",
+    "expected_id": "ksa-labor-probation"
+  },
+  {
+    "question": "ما الحد الأقصى لفترة التجربة في عقد العمل؟",
+    "expected_id": "ksa-labor-probation-ar"
+  },
+  {
+    "question": "How many working hours during Ramadan?",
+    "expected_id": "ksa-labor-working-hours"
+  },
+  {
+    "question": "كم ساعات العمل في شهر رمضان؟",
+    "expected_id": "ksa-labor-working-hours-ar"
+  },
+  {
+    "question": "What are SDAIA AI ethics principles?",
+    "expected_id": "sdaia-ai-ethics-fairness"
+  },
+  {
+    "question": "ما مبادئ أخلاقيات الذكاء الاصطناعي من سدايا؟",
+    "expected_id": "sdaia-ai-ethics-fairness-ar"
+  },
+  {
+    "question": "How many certificates does Hadaf reimburse?",
+    "expected_id": "hrdf-hadaf-certs"
+  },
+  {
+    "question": "كم عدد الشهادات المهنية التي يعوضها هدف؟",
+    "expected_id": "hrdf-hadaf-certs-ar"
+  }
+]
