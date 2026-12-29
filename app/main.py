@@ -4,6 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.llm import synthesize_answer
@@ -13,6 +14,7 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "sample_docs.json"
+STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
 retriever = BM25Retriever.from_json(DATA_PATH)
 
 app = FastAPI(
@@ -42,6 +44,11 @@ class AskResponse(BaseModel):
     answer: str
     citations: list[Citation]
     latency_ms: float
+
+
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    return FileResponse(STATIC_INDEX)
 
 
 @app.get("/health")

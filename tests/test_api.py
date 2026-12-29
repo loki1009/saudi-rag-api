@@ -7,6 +7,12 @@ from app.main import app
 client = TestClient(app)
 
 
+def test_ui_serves_html() -> None:
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "Saudi Bilingual RAG" in res.text
+
+
 def test_health() -> None:
     res = client.get("/health")
     assert res.status_code == 200
