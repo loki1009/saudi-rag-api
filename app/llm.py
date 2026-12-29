@@ -4,11 +4,11 @@ import urllib.error
 import urllib.request
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-VERTEX_EXPRESS_BASE = "https://aiplatform.googleapis.com/v1/publishers/google/models"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 def build_rag_prompt(question: str, citations: list[dict]) -> str:
+    reply_lang = "Arabic" if any("\u0600" <= ch <= "\u06FF" for ch in question) else "English"
     context = "\n\n".join(
         f"[{c['source']}]\n{c['text']}" for c in citations
     )
@@ -16,7 +16,7 @@ def build_rag_prompt(question: str, citations: list[dict]) -> str:
         "You are a precise Saudi regulations & AI assistant.\n"
         "Answer the user's question using ONLY the provided passages.\n"
         "Rules:\n"
-        "1. Reply in the same language as the user's question (Arabic or English).\n"
+        f"1. Reply strictly in {reply_lang}.\n"
         "2. Cite the exact source in square brackets, e.g. [Saudi Labor Law (Summary — Art. 109)].\n"
         "3. If the passages do not contain the answer, say clearly that the knowledge base does not cover it.\n"
         "4. Keep the answer concise (1-3 sentences).\n\n"
@@ -36,9 +36,7 @@ def synthesize_answer(question: str, citations: list[dict], timeout_s: float = 1
         return None
 
     model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
-    # Vertex AI Express Mode keys start with "AQ." and use the global aiplatform endpoint.
-    base = VERTEX_EXPRESS_BASE if api_key.startswith("AQ.") else GEMINI_API_BASE
-    url = f"{base}/{model}:generateContent"
+    url = f"{GEMINI_API_BASE}/{model}:generateContent"
     payload = {
         "contents": [{"role": "user", "parts": [{"text": build_rag_prompt(question, citations)}]}],
         "generationConfig": {"temperature": 0.1, "maxOutputTokens": 256},
