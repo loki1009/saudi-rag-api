@@ -4,6 +4,7 @@ import urllib.error
 import urllib.request
 
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+VERTEX_EXPRESS_BASE = "https://aiplatform.googleapis.com/v1/publishers/google/models"
 DEFAULT_MODEL = "gemini-2.5-flash"
 
 
@@ -35,9 +36,11 @@ def synthesize_answer(question: str, citations: list[dict], timeout_s: float = 1
         return None
 
     model = os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
-    url = f"{GEMINI_API_BASE}/{model}:generateContent"
+    # Vertex AI Express Mode keys start with "AQ." and use the global aiplatform endpoint.
+    base = VERTEX_EXPRESS_BASE if api_key.startswith("AQ.") else GEMINI_API_BASE
+    url = f"{base}/{model}:generateContent"
     payload = {
-        "contents": [{"parts": [{"text": build_rag_prompt(question, citations)}]}],
+        "contents": [{"role": "user", "parts": [{"text": build_rag_prompt(question, citations)}]}],
         "generationConfig": {"temperature": 0.1, "maxOutputTokens": 256},
     }
     req = urllib.request.Request(
