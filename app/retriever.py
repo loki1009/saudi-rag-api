@@ -8,6 +8,13 @@ ARABIC_DIACRITICS = re.compile(r"[\u064B-\u065F\u0670\u0640]")
 TOKEN_PATTERN = re.compile(r"[a-z0-9\u0621-\u064A]+")
 # Strip common Arabic prefixes/al- so queries like "الاجازة" match "إجازة".
 ARABIC_PREFIXES = ("وال", "بال", "كال", "فال", "لل", "ال")
+STOPWORDS = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does",
+    "for", "from", "how", "i", "if", "in", "is", "it", "me", "my", "not",
+    "of", "on", "or", "that", "the", "this", "to", "what", "when", "with",
+    "في", "من", "علي", "عن", "الي", "ما", "كم", "هل", "او", "و", "ان",
+    "لا", "كل", "هذا", "هذه", "التي", "الذي", "بين", "لو", "اذا", "مع",
+})
 
 
 def normalize_text(text: str) -> str:
@@ -20,11 +27,14 @@ def normalize_text(text: str) -> str:
 def tokenize(text: str) -> list[str]:
     tokens = []
     for tok in TOKEN_PATTERN.findall(normalize_text(text)):
+        if tok in STOPWORDS:
+            continue
         for prefix in ARABIC_PREFIXES:
             if tok.startswith(prefix) and len(tok) - len(prefix) >= 3:
                 tok = tok[len(prefix):]
                 break
-        tokens.append(tok)
+        if tok not in STOPWORDS:
+            tokens.append(tok)
     return tokens
 
 
@@ -60,7 +70,7 @@ class BM25Retriever:
         docs = json.loads(path.read_text(encoding="utf-8"))
         return cls(docs)
 
-    def search(self, query: str, top_k: int = 3) -> list[dict]:
+    def search(self, query: str, top_k: int = 3, min_score: float = 0.5) -> list[dict]:
         q_tokens = tokenize(query)
         if not q_tokens:
             return []
@@ -75,7 +85,7 @@ class BM25Retriever:
                 idf = self.idf.get(term, 0.0)
                 denom = tf + self.k1 * (1 - self.b + self.b * (doc_len / self.avg_len))
                 score += idf * (tf * (self.k1 + 1)) / denom
-            if score > 0:
+            if score >= min_score:
                 scored.append({**doc, "score": round(score, 4)})
         scored.sort(key=lambda item: item["score"], reverse=True)
         return scored[:top_k]

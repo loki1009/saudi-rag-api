@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -13,15 +15,18 @@ def test_health() -> None:
     assert body["docs_indexed"] >= 10
 
 
-def test_english_retrieval() -> None:
+def test_english_retrieval_extractive_fallback(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     res = client.post("/ask", json={"question": "How many days is annual leave in Saudi labor law?", "top_k": 3})
     assert res.status_code == 200
     body = res.json()
     assert body["grounded"] is True
+    assert body["mode"] == "extractive"
     assert body["citations"][0]["id"] == "ksa-labor-annual-leave"
 
 
-def test_arabic_retrieval_with_normalization() -> None:
+def test_arabic_retrieval_with_normalization(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     # Uses un-hamzated "اجازه" and "السنويه" to verify Arabic normalization.
     res = client.post("/ask", json={"question": "كم مده الاجازه السنويه في نظام العمل؟", "top_k": 3})
     assert res.status_code == 200
@@ -30,11 +35,33 @@ def test_arabic_retrieval_with_normalization() -> None:
     assert body["citations"][0]["id"] == "ksa-labor-annual-leave-ar"
 
 
-def test_out_of_domain_fallback() -> None:
+def test_gemini_rag_synthesis_mode() -> None:
+    fake_answer = "Annual leave is at least 21 days, increasing to 30 days after 5 years [Saudi Labor Law (Summary — Art. 109)]."
+    with patch("app.main.synthesize_answer", return_value=fake_answer) as mock_llm:
+        res = client.post("/ask", json={"question": "How long is annual leave?", "top_k": 3})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is True
+    assert body["mode"] == "gemini-rag"
+    assert body["answer"] == fake_answer
+    assert mock_llm.called
+
+
+def test_gemini_error_falls_back_gracefully() -> None:
+    with patch("app.main.synthesize_answer", side_effect=RuntimeError("network timeout")):
+        res = client.post("/ask", json={"question": "How many working hours in Ramadan?", "top_k": 3})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["grounded"] is True
+    assert body["mode"] == "extractive"
+
+
+def test_out_of_domain_refusal() -> None:
     res = client.post("/ask", json={"question": "quantum entanglement mars rover recipe", "top_k": 3})
     assert res.status_code == 200
     body = res.json()
     assert body["grounded"] is False
+    assert body["mode"] == "refusal"
     assert body["citations"] == []
 
 

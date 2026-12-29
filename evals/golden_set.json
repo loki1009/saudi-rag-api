@@ -1,42 +1,82 @@
 [
   {
     "question": "How many days of annual leave after 5 years?",
-    "expected_id": "ksa-labor-annual-leave"
+    "expected_id": "ksa-labor-annual-leave",
+    "category": "direct-en"
   },
   {
     "question": "كم مدة الإجازة السنوية بعد خمس سنوات؟",
-    "expected_id": "ksa-labor-annual-leave-ar"
+    "expected_id": "ksa-labor-annual-leave-ar",
+    "category": "direct-ar"
   },
   {
     "question": "What is the maximum probation period in Saudi labor law?",
-    "expected_id": "ksa-labor-probation"
+    "expected_id": "ksa-labor-probation",
+    "category": "direct-en"
   },
   {
     "question": "ما الحد الأقصى لفترة التجربة في عقد العمل؟",
-    "expected_id": "ksa-labor-probation-ar"
+    "expected_id": "ksa-labor-probation-ar",
+    "category": "direct-ar"
   },
   {
     "question": "How many working hours during Ramadan?",
-    "expected_id": "ksa-labor-working-hours"
+    "expected_id": "ksa-labor-working-hours",
+    "category": "direct-en"
   },
   {
     "question": "كم ساعات العمل في شهر رمضان؟",
-    "expected_id": "ksa-labor-working-hours-ar"
+    "expected_id": "ksa-labor-working-hours-ar",
+    "category": "direct-ar"
   },
   {
     "question": "What are SDAIA AI ethics principles?",
-    "expected_id": "sdaia-ai-ethics-fairness"
+    "expected_id": "sdaia-ai-ethics-fairness",
+    "category": "direct-en"
   },
   {
     "question": "ما مبادئ أخلاقيات الذكاء الاصطناعي من سدايا؟",
-    "expected_id": "sdaia-ai-ethics-fairness-ar"
+    "expected_id": "sdaia-ai-ethics-fairness-ar",
+    "category": "direct-ar"
   },
   {
     "question": "How many certificates does Hadaf reimburse?",
-    "expected_id": "hrdf-hadaf-certs"
+    "expected_id": "hrdf-hadaf-certs",
+    "category": "direct-en"
   },
   {
     "question": "كم عدد الشهادات المهنية التي يعوضها هدف؟",
-    "expected_id": "hrdf-hadaf-certs-ar"
+    "expected_id": "hrdf-hadaf-certs-ar",
+    "category": "direct-ar"
+  },
+  {
+    "question": "Can my company make me work 9 hours a day in Ramadan?",
+    "expected_id": "ksa-labor-working-hours",
+    "category": "paraphrase-en"
+  },
+  {
+    "question": "هل تزيد اجازتي السنويه اذا كملت خمس سنوات مع صاحب العمل؟",
+    "expected_id": "ksa-labor-annual-leave-ar",
+    "category": "paraphrase-ar"
+  },
+  {
+    "question": "Can an employer extend a new worker's probation to 180 days?",
+    "expected_id": "ksa-labor-probation",
+    "category": "paraphrase-en"
+  },
+  {
+    "question": "هل يعوضني هدف عن رسوم الاختبار لو جهة العمل دفعت التكلفة؟",
+    "expected_id": "hrdf-hadaf-certs-ar",
+    "category": "paraphrase-ar"
+  },
+  {
+    "question": "What is the recipe for Italian tiramisu dessert?",
+    "expected_id": null,
+    "category": "out-of-domain-en"
+  },
+  {
+    "question": "كم تبلغ المسافة بين كوكب المريخ والمشتري؟",
+    "expected_id": null,
+    "category": "out-of-domain-ar"
   }
 ]
