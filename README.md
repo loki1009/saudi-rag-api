@@ -1,5 +1,7 @@
 # Saudi Bilingual Hybrid RAG API (`saudi-rag-api`)
 
+**[Live Demo on Hugging Face Spaces](https://huggingface.co/spaces/0LOKI0/saudi-rag-api)**
+
 A production-structured **Arabic + English Hybrid RAG API** with a zero-dependency web UI, structured document ingestion & chunking, **BM25 + Google Gemini multilingual embeddings fused via Reciprocal Rank Fusion (RRF)**, grounded Gemini synthesis with refusal guardrails, 30-case automated evaluation, Docker packaging, and GitHub Actions CI.
 
 ## Architecture (Milestone 3)
