@@ -1,35 +1,41 @@
-# Saudi Bilingual RAG API (`saudi-rag-api`)
+# Saudi Bilingual Hybrid RAG API (`saudi-rag-api`)
 
-A production-structured **Arabic + English Retrieval-Augmented Generation (RAG) API** built with FastAPI, bilingual BM25 retrieval (with Arabic normalization, stopword filtering, and relevance thresholding), optional **Google Gemini** grounded answer synthesis, automated retrieval + refusal evaluation, Docker packaging, and GitHub Actions CI.
+A production-structured **Arabic + English Hybrid RAG API** with a zero-dependency web UI, structured document ingestion & chunking, **BM25 + Google Gemini multilingual embeddings fused via Reciprocal Rank Fusion (RRF)**, grounded Gemini synthesis with refusal guardrails, 30-case automated evaluation, Docker packaging, and GitHub Actions CI.
 
-## Architecture (Milestone 2)
+## Architecture (Milestone 3)
 
 ```
-Client Question (AR / EN)
+Markdown Docs (Saudi Labor Law, SDAIA AI Ethics + PDPL, HRDF Hadaf)
+        │  uv run python -m app.ingest
+        ▼
+32 Bilingual Chunks (data/chunks.json) + 256-dim Normalized Embeddings (data/embeddings.json)
         │
         ▼
-FastAPI (/ask) + Pydantic Validation
+Client Question (AR / EN) ──► FastAPI (/ask & Web UI at /) + Pydantic Validation
         │
-        ▼
-Bilingual Normalizer + Stopword Filter + BM25 Retriever (min_score=0.5)
+        ├──► Bilingual BM25 (Arabic normalization + stopwords + min_score)
+        ├──► Cosine Similarity (gemini-embedding-001, 256-dim, min_cosine=0.62)
         │
+        ▼  Reciprocal Rank Fusion (k=60)
         ├── no match ──► Grounded Refusal (mode="refusal", grounded=false)
-        └── top-k hits ─► Gemini API Synthesis (mode="gemini-rag", if GEMINI_API_KEY set)
+        └── top-k hits ─► Gemini 3.5 Flash Lite Synthesis (mode="gemini-rag")
                            └── graceful fallback ─► Cited Extractive Answer (mode="extractive")
 ```
 
-## Measured Eval Progression
+## Measured Eval Benchmarks (30-Case Bilingual Golden Set)
 
-Measured via `uv run python -m evals.run_eval` against `evals/golden_set.json`:
+Measured via `uv run python -m evals.run_eval` against `evals/golden_set.json` (28 in-domain AR/EN direct & hard synonym/colloquial questions + 2 out-of-domain refusal cases):
 
-| Metric | Milestone 1 (Baseline) | Milestone 2 (Before Stopword Fix) | Milestone 2 (Current) |
+| Metric | BM25-Only Baseline | Hybrid RRF (BM25 + Gemini Embeddings) | Trade-Off / Lift |
 | :--- | :--- | :--- | :--- |
-| Golden Set Size | 10 (direct AR/EN) | 16 (14 in-domain + 2 out-of-domain) | **16** (14 in-domain + 2 out-of-domain) |
-| Recall@1 (in-domain) | 10/10 (100%) | 14/14 (100%) | **14/14 (100%)** |
-| Recall@3 (in-domain) | 10/10 (100%) | 14/14 (100%) | **14/14 (100%)** |
-| Out-of-Domain Refusal | Not measured | 1/2 (**50%** — stopword false positive) | **2/2 (100%)** *(+50pp after stopword + `min_score` fix)* |
-| p95 Retrieval Latency | 0.01 ms | 0.01 ms | **0.01 ms** |
-| Unit & Contract Tests | 5/5 passing | 7/7 passing | **7/7 passing** (`pytest`) |
+| Corpus Size | 32 chunks (3 bilingual docs) | 32 chunks + 256-dim vectors | Full Labor Law + SDAIA + Hadaf |
+| Recall@1 (in-domain) | 26/28 (**92.9%**) | 27/28 (**96.4%**) | **+3.5pp** on synonym/colloquial queries |
+| Recall@3 (in-domain) | 28/28 (**100.0%**) | 28/28 (**100.0%**) | 100% top-3 retrieval |
+| Out-of-Domain Refusal | 2/2 (**100%**) | 2/2 (**100%**) | Zero false-positive hallucinations |
+| p95 Retrieval Latency | **0.03 ms** (local) | **528 ms** (remote query embed) | Quality vs. latency trade-off |
+| Unit & Contract Tests | **8/8 passing** (`pytest`) | **8/8 passing** (`pytest`) | Automated on every push via CI |
+
+*(Note: During Milestone 2, adding out-of-domain eval cases caught a real 50% false-positive failure caused by stopword overlap; adding bilingual stopword filtering + relevance thresholding lifted refusal accuracy from 50% → 100%.)*
 
 ## Quickstart
 
@@ -42,35 +48,34 @@ uv run python -m evals.run_eval
 uv run uvicorn app.main:app --reload
 ```
 
-### Enable Real LLM Synthesis (Optional — Free Gemini API)
+Open the web UI at `http://127.0.0.1:8000` or interactive API docs at `http://127.0.0.1:8000/docs`.
 
-1. Get a free API key (no credit card) at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
-2. Copy `.env.example` to `.env` (`.env` is gitignored and never committed) and paste your key:
+### Enable Hybrid Embeddings & Gemini Answer Synthesis (Free Tier)
+
+1. Get a free API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+2. Copy `.env.example` to `.env` (`.env` is gitignored and never committed) and add your key:
    ```bash
    cp .env.example .env
    ```
-3. Restart `uvicorn` — `/ask` will automatically switch from `mode: "extractive"` to `mode: "gemini-rag"` with grounded citations, and safely fall back to extractive mode if the API is unreachable.
+3. *(Optional)* Rebuild chunks & embeddings after editing `data/raw_docs/*.md`:
+   ```bash
+   uv run python -m app.ingest
+   ```
+4. Start the server — `/ask` automatically upgrades from `bm25` + `extractive` to `hybrid-rrf` + `gemini-rag`, with graceful fallback if the API is unreachable.
 
-Open interactive API docs at `http://127.0.0.1:8000/docs`, or test with `curl`:
-
-```bash
-curl -X POST http://127.0.0.1:8000/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question": "كم مدة الإجازة السنوية؟", "top_k": 3}'
-```
-
-### Run with Docker
+### Run with Docker (Cloud / Hugging Face Spaces / Render Ready)
 
 ```bash
 docker build -t saudi-rag-api .
-docker run -p 8000:8000 --env-file .env saudi-rag-api
+docker run -p 7860:7860 --env-file .env saudi-rag-api
 ```
 
 ## Known Limitations & Failure Modes
-- **Lexical matching only:** BM25 handles exact terms and Arabic spelling variants well, but misses deep semantic synonyms or cross-lingual queries (e.g., asking in English when only an Arabic doc exists). *Next milestone: PostgreSQL + `pgvector` hybrid search with multilingual embeddings (`BGE-M3` / `multilingual-e5`).*
-- **Starter corpus size:** Uses 10 bilingual summary passages (`data/sample_docs.json`) while validating the end-to-end RAG + eval architecture before ingesting full official PDFs.
+- **Remote embedding latency:** Hybrid mode adds ~500 ms per query for remote Gemini query embedding compared to sub-millisecond BM25. For ultra-low-latency workloads, caching frequent query embeddings or running a local multilingual model (`BGE-M3` / `multilingual-e5`) would cut p95 latency below 50 ms.
+- **In-memory vector index:** Normalized 256-dim vectors in `data/embeddings.json` keep the container lightweight (<100 MB) and fast for small/medium corpora; for >50k chunks, migrate to PostgreSQL + `pgvector` HNSW indexing.
+- **Educational summaries:** Source passages summarize key articles of Saudi Labor Law, SDAIA AI Ethics/PDPL, and HRDF Hadaf rules for demonstration and should not replace formal legal advice.
 
-## Roadmap
-- [x] **Milestone 1:** FastAPI + Pydantic API, Arabic/English normalizer + BM25 retriever, `pytest` suite, Recall@k evals, `Dockerfile`, GitHub Actions CI.
-- [x] **Milestone 2:** Grounded Google Gemini REST synthesis with graceful fallback, `.env` secrets hygiene, expanded 16-case paraphrase + out-of-domain eval suite, bilingual stopword & relevance-threshold fix.
-- [ ] **Milestone 3:** Full official PDF ingestion + PostgreSQL/`pgvector` hybrid retrieval + live deployment on Azure Container Apps / Hugging Face Spaces.
+## Milestones
+- [x] **Milestone 1:** FastAPI + Pydantic API, Arabic/English normalizer + BM25 retriever, `pytest` suite, automated Recall@k evals, `Dockerfile`, GitHub Actions CI.
+- [x] **Milestone 2:** Grounded Google Gemini synthesis (`gemini-3.5-flash-lite`) with graceful fallback, deterministic EN/AR reply language, bilingual stopword refusal fix, zero-dependency web UI at `GET /`.
+- [x] **Milestone 3:** Structured Markdown ingestion & chunker (`app/ingest.py`), 32-chunk bilingual corpus, Hybrid RRF retrieval (BM25 + 256-dim Gemini embeddings), 30-case BM25 vs. Hybrid benchmark, cloud-ready `Dockerfile` (`PORT`).

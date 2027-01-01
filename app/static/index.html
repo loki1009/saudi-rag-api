@@ -124,9 +124,9 @@
     </header>
 
     <div class="samples">
-      <button class="chip" type="button">Can my company make me work 9 hours a day in Ramadan?</button>
-      <button class="chip" type="button">هل تزيد إجازتي السنوية بعد خمس سنوات؟</button>
-      <button class="chip" type="button">How many certificates does Hadaf reimburse?</button>
+      <button class="chip" type="button">What severance payout do I get when quitting after 4 years?</button>
+      <button class="chip" type="button">كم يعطوني فلوس لو تركت وظيفتي بعد أربع سنين؟</button>
+      <button class="chip" type="button">What does PDPL require for personal data in AI systems?</button>
       <button class="chip" type="button">What is the recipe for Italian tiramisu?</button>
     </div>
 
@@ -178,6 +178,7 @@
           badgesEl.appendChild(span);
         };
         addBadge(`mode: ${data.mode}`, data.grounded ? "ok" : "refusal");
+        addBadge(`retrieval: ${data.retrieval_mode}`, "ok");
         addBadge(data.grounded ? "grounded" : "out-of-domain refusal", data.grounded ? "ok" : "refusal");
         addBadge(`${data.latency_ms} ms`);
 
@@ -196,7 +197,7 @@
           src.textContent = c.source;
           const sc = document.createElement("span");
           sc.className = "score";
-          sc.textContent = `BM25: ${c.score}`;
+          sc.textContent = `score: ${c.score}`;
           head.append(src, sc);
           const txt = document.createElement("div");
           txt.textContent = c.text;

@@ -1,82 +1,32 @@
 [
-  {
-    "question": "How many days of annual leave after 5 years?",
-    "expected_id": "ksa-labor-annual-leave",
-    "category": "direct-en"
-  },
-  {
-    "question": "كم مدة الإجازة السنوية بعد خمس سنوات؟",
-    "expected_id": "ksa-labor-annual-leave-ar",
-    "category": "direct-ar"
-  },
-  {
-    "question": "What is the maximum probation period in Saudi labor law?",
-    "expected_id": "ksa-labor-probation",
-    "category": "direct-en"
-  },
-  {
-    "question": "ما الحد الأقصى لفترة التجربة في عقد العمل؟",
-    "expected_id": "ksa-labor-probation-ar",
-    "category": "direct-ar"
-  },
-  {
-    "question": "How many working hours during Ramadan?",
-    "expected_id": "ksa-labor-working-hours",
-    "category": "direct-en"
-  },
-  {
-    "question": "كم ساعات العمل في شهر رمضان؟",
-    "expected_id": "ksa-labor-working-hours-ar",
-    "category": "direct-ar"
-  },
-  {
-    "question": "What are SDAIA AI ethics principles?",
-    "expected_id": "sdaia-ai-ethics-fairness",
-    "category": "direct-en"
-  },
-  {
-    "question": "ما مبادئ أخلاقيات الذكاء الاصطناعي من سدايا؟",
-    "expected_id": "sdaia-ai-ethics-fairness-ar",
-    "category": "direct-ar"
-  },
-  {
-    "question": "How many certificates does Hadaf reimburse?",
-    "expected_id": "hrdf-hadaf-certs",
-    "category": "direct-en"
-  },
-  {
-    "question": "كم عدد الشهادات المهنية التي يعوضها هدف؟",
-    "expected_id": "hrdf-hadaf-certs-ar",
-    "category": "direct-ar"
-  },
-  {
-    "question": "Can my company make me work 9 hours a day in Ramadan?",
-    "expected_id": "ksa-labor-working-hours",
-    "category": "paraphrase-en"
-  },
-  {
-    "question": "هل تزيد اجازتي السنويه اذا كملت خمس سنوات مع صاحب العمل؟",
-    "expected_id": "ksa-labor-annual-leave-ar",
-    "category": "paraphrase-ar"
-  },
-  {
-    "question": "Can an employer extend a new worker's probation to 180 days?",
-    "expected_id": "ksa-labor-probation",
-    "category": "paraphrase-en"
-  },
-  {
-    "question": "هل يعوضني هدف عن رسوم الاختبار لو جهة العمل دفعت التكلفة؟",
-    "expected_id": "hrdf-hadaf-certs-ar",
-    "category": "paraphrase-ar"
-  },
-  {
-    "question": "What is the recipe for Italian tiramisu dessert?",
-    "expected_id": null,
-    "category": "out-of-domain-en"
-  },
-  {
-    "question": "كم تبلغ المسافة بين كوكب المريخ والمشتري؟",
-    "expected_id": null,
-    "category": "out-of-domain-ar"
-  }
+  {"question": "How many days of annual leave after 5 years?", "expected_id": "ksa-labor-annual-leave", "category": "direct-en"},
+  {"question": "كم مدة الإجازة السنوية بعد خمس سنوات؟", "expected_id": "ksa-labor-annual-leave-ar", "category": "direct-ar"},
+  {"question": "What is the maximum probation period in Saudi labor law?", "expected_id": "ksa-labor-probation", "category": "direct-en"},
+  {"question": "ما الحد الأقصى لفترة التجربة في عقد العمل؟", "expected_id": "ksa-labor-probation-ar", "category": "direct-ar"},
+  {"question": "How many working hours during Ramadan?", "expected_id": "ksa-labor-working-hours", "category": "direct-en"},
+  {"question": "كم ساعات العمل في شهر رمضان؟", "expected_id": "ksa-labor-working-hours-ar", "category": "direct-ar"},
+  {"question": "How is overtime pay calculated in Saudi labor law?", "expected_id": "ksa-labor-overtime", "category": "direct-en"},
+  {"question": "كيف يُحسب أجر العمل الإضافي؟", "expected_id": "ksa-labor-overtime-ar", "category": "direct-ar"},
+  {"question": "How many days of paid sick leave are allowed per year?", "expected_id": "ksa-labor-sick-leave", "category": "direct-en"},
+  {"question": "كم مدة الإجازة المرضية بأجر كامل؟", "expected_id": "ksa-labor-sick-leave-ar", "category": "direct-ar"},
+  {"question": "How is the end-of-service award calculated if I resign?", "expected_id": "ksa-labor-end-of-service", "category": "direct-en"},
+  {"question": "كيف تُحسب مكافأة نهاية الخدمة عند الاستقالة؟", "expected_id": "ksa-labor-end-of-service-ar", "category": "direct-ar"},
+  {"question": "What is the written notice period for an indefinite contract?", "expected_id": "ksa-labor-notice-period", "category": "direct-en"},
+  {"question": "ما هي مهلة الإشعار لإنهاء العقد غير محدد المدة؟", "expected_id": "ksa-labor-notice-period-ar", "category": "direct-ar"},
+  {"question": "How long is paid maternity leave and marriage leave?", "expected_id": "ksa-labor-family-leave", "category": "direct-en"},
+  {"question": "كم مدة إجازة الوضع وإجازة الزواج؟", "expected_id": "ksa-labor-family-leave-ar", "category": "direct-ar"},
+  {"question": "What is the maximum duration of a non-compete clause?", "expected_id": "ksa-labor-non-compete", "category": "direct-en"},
+  {"question": "ما الحد الأقصى لمدة شرط عدم المنافسة؟", "expected_id": "ksa-labor-non-compete-ar", "category": "direct-ar"},
+  {"question": "What are SDAIA seven AI ethics principles?", "expected_id": "sdaia-ethics-overview", "category": "direct-en"},
+  {"question": "ما مبادئ أخلاقيات الذكاء الاصطناعي السبعة من سدايا؟", "expected_id": "sdaia-ethics-overview-ar", "category": "direct-ar"},
+  {"question": "What does PDPL require for personal data in AI systems?", "expected_id": "sdaia-privacy-pdpl", "category": "direct-en"},
+  {"question": "How many certificates does HRDF Hadaf reimburse?", "expected_id": "hrdf-hadaf-eligibility", "category": "direct-en"},
+  {"question": "What is the deadline to submit a Hadaf reimbursement claim?", "expected_id": "hrdf-hadaf-claim-rules", "category": "direct-en"},
+  {"question": "كم يوماً يستغرق إيداع تعويض هدف في الآيبان؟", "expected_id": "hrdf-hadaf-payout-ar", "category": "direct-ar"},
+  {"question": "What severance payout do I get when quitting my job after 4 years?", "expected_id": "ksa-labor-end-of-service", "category": "hard-synonym-en"},
+  {"question": "If I am hospitalized for a month, do I still get my full paycheck?", "expected_id": "ksa-labor-sick-leave", "category": "hard-synonym-en"},
+  {"question": "كم يعطوني فلوس لو تركت وظيفتي بعد اربع سنين؟", "expected_id": "ksa-labor-end-of-service-ar", "category": "hard-synonym-ar"},
+  {"question": "هل يمكنني العمل لدى شركة منافسة بعد ترك وظيفتي مباشرة؟", "expected_id": "ksa-labor-non-compete-ar", "category": "hard-synonym-ar"},
+  {"question": "What is the recipe for Italian tiramisu dessert?", "expected_id": null, "category": "out-of-domain-en"},
+  {"question": "كم تبلغ المسافة بين كوكب المريخ والمشتري؟", "expected_id": null, "category": "out-of-domain-ar"}
 ]

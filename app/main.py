@@ -8,19 +8,22 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.llm import synthesize_answer
-from app.retriever import BM25Retriever
+from app.retriever import HybridRetriever
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
-DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "sample_docs.json"
+ROOT = Path(__file__).resolve().parent.parent
+CHUNKS_PATH = ROOT / "data" / "chunks.json"
+EMBEDDINGS_PATH = ROOT / "data" / "embeddings.json"
 STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
-retriever = BM25Retriever.from_json(DATA_PATH)
+
+retriever = HybridRetriever.from_files(CHUNKS_PATH, EMBEDDINGS_PATH)
 
 app = FastAPI(
     title="Saudi Bilingual RAG API",
-    version="0.2.0",
-    description="Arabic + English grounded RAG API with Gemini synthesis and automated evals.",
+    version="0.3.0",
+    description="Arabic + English hybrid RAG API (BM25 + Gemini embeddings RRF) with automated evals.",
 )
 
 
@@ -41,6 +44,7 @@ class AskResponse(BaseModel):
     question: str
     grounded: bool
     mode: str
+    retrieval_mode: str
     answer: str
     citations: list[Citation]
     latency_ms: float
@@ -53,13 +57,17 @@ def home() -> FileResponse:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "docs_indexed": len(retriever.docs)}
+    return {
+        "status": "ok",
+        "docs_indexed": len(retriever.docs),
+        "embeddings_loaded": len(retriever.embeddings),
+    }
 
 
 @app.post("/ask", response_model=AskResponse)
 def ask(payload: AskRequest) -> AskResponse:
     start = time.perf_counter()
-    hits = retriever.search(payload.question, top_k=payload.top_k)
+    hits, retrieval_mode = retriever.search(payload.question, top_k=payload.top_k)
 
     if not hits:
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
@@ -67,6 +75,7 @@ def ask(payload: AskRequest) -> AskResponse:
             question=payload.question,
             grounded=False,
             mode="refusal",
+            retrieval_mode=retrieval_mode,
             answer="No relevant passage found in the knowledge base.",
             citations=[],
             latency_ms=latency_ms,
@@ -90,6 +99,7 @@ def ask(payload: AskRequest) -> AskResponse:
         question=payload.question,
         grounded=True,
         mode=mode,
+        retrieval_mode=retrieval_mode,
         answer=answer,
         citations=[Citation(**h) for h in hits],
         latency_ms=latency_ms,

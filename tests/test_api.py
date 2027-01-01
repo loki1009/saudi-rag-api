@@ -18,7 +18,7 @@ def test_health() -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "ok"
-    assert body["docs_indexed"] >= 10
+    assert body["docs_indexed"] >= 30
 
 
 def test_english_retrieval_extractive_fallback(monkeypatch) -> None:
@@ -28,12 +28,12 @@ def test_english_retrieval_extractive_fallback(monkeypatch) -> None:
     body = res.json()
     assert body["grounded"] is True
     assert body["mode"] == "extractive"
+    assert body["retrieval_mode"] == "bm25"
     assert body["citations"][0]["id"] == "ksa-labor-annual-leave"
 
 
 def test_arabic_retrieval_with_normalization(monkeypatch) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    # Uses un-hamzated "اجازه" and "السنويه" to verify Arabic normalization.
     res = client.post("/ask", json={"question": "كم مده الاجازه السنويه في نظام العمل؟", "top_k": 3})
     assert res.status_code == 200
     body = res.json()
@@ -41,8 +41,9 @@ def test_arabic_retrieval_with_normalization(monkeypatch) -> None:
     assert body["citations"][0]["id"] == "ksa-labor-annual-leave-ar"
 
 
-def test_gemini_rag_synthesis_mode() -> None:
-    fake_answer = "Annual leave is at least 21 days, increasing to 30 days after 5 years [Saudi Labor Law (Summary — Art. 109)]."
+def test_gemini_rag_synthesis_mode(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    fake_answer = "Annual leave is at least 21 days, increasing to 30 days after 5 years [Saudi Labor Law (Art. 109 — Annual Leave)]."
     with patch("app.main.synthesize_answer", return_value=fake_answer) as mock_llm:
         res = client.post("/ask", json={"question": "How long is annual leave?", "top_k": 3})
     assert res.status_code == 200
@@ -53,7 +54,8 @@ def test_gemini_rag_synthesis_mode() -> None:
     assert mock_llm.called
 
 
-def test_gemini_error_falls_back_gracefully() -> None:
+def test_gemini_error_falls_back_gracefully(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with patch("app.main.synthesize_answer", side_effect=RuntimeError("network timeout")):
         res = client.post("/ask", json={"question": "How many working hours in Ramadan?", "top_k": 3})
     assert res.status_code == 200
@@ -62,7 +64,8 @@ def test_gemini_error_falls_back_gracefully() -> None:
     assert body["mode"] == "extractive"
 
 
-def test_out_of_domain_refusal() -> None:
+def test_out_of_domain_refusal(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     res = client.post("/ask", json={"question": "quantum entanglement mars rover recipe", "top_k": 3})
     assert res.status_code == 200
     body = res.json()
