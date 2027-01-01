@@ -29,10 +29,10 @@ Measured via `uv run python -m evals.run_eval` against `evals/golden_set.json` (
 | Metric | BM25-Only Baseline | Hybrid RRF (BM25 + Gemini Embeddings) | Trade-Off / Lift |
 | :--- | :--- | :--- | :--- |
 | Corpus Size | 32 chunks (3 bilingual docs) | 32 chunks + 256-dim vectors | Labor Law + SDAIA + Cloud/NCA |
-| Recall@1 (in-domain) | 26/28 (**92.9%**) | 27/28 (**96.4%**) | **+3.5pp** on synonym/colloquial queries |
+| Recall@1 (in-domain) | 27/28 (**96.4%**) | 28/28 (**100.0%**) | **+3.6pp** on synonym/colloquial queries |
 | Recall@3 (in-domain) | 28/28 (**100.0%**) | 28/28 (**100.0%**) | 100% top-3 retrieval |
 | Out-of-Domain Refusal | 2/2 (**100%**) | 2/2 (**100%**) | Zero false-positive hallucinations |
-| p95 Retrieval Latency | **0.03 ms** (local) | **528 ms** (remote query embed) | Quality vs. latency trade-off |
+| p95 Retrieval Latency | **0.02 ms** (local) | **551 ms** (remote query embed) | Quality vs. latency trade-off |
 | Unit & Contract Tests | **8/8 passing** (`pytest`) | **8/8 passing** (`pytest`) | Automated on every push via CI |
 
 *(Note: During Milestone 2, adding out-of-domain eval cases caught a real 50% false-positive failure caused by stopword overlap; adding bilingual stopword filtering + relevance thresholding lifted refusal accuracy from 50% → 100%.)*
