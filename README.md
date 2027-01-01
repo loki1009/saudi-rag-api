@@ -5,7 +5,7 @@ A production-structured **Arabic + English Hybrid RAG API** with a zero-dependen
 ## Architecture (Milestone 3)
 
 ```
-Markdown Docs (Saudi Labor Law, SDAIA AI Ethics + PDPL, HRDF Hadaf)
+Markdown Docs (Saudi Labor Law, SDAIA AI Ethics + PDPL, Saudi Cloud & NCA CCC)
         │  uv run python -m app.ingest
         ▼
 32 Bilingual Chunks (data/chunks.json) + 256-dim Normalized Embeddings (data/embeddings.json)
@@ -28,7 +28,7 @@ Measured via `uv run python -m evals.run_eval` against `evals/golden_set.json` (
 
 | Metric | BM25-Only Baseline | Hybrid RRF (BM25 + Gemini Embeddings) | Trade-Off / Lift |
 | :--- | :--- | :--- | :--- |
-| Corpus Size | 32 chunks (3 bilingual docs) | 32 chunks + 256-dim vectors | Full Labor Law + SDAIA + Hadaf |
+| Corpus Size | 32 chunks (3 bilingual docs) | 32 chunks + 256-dim vectors | Labor Law + SDAIA + Cloud/NCA |
 | Recall@1 (in-domain) | 26/28 (**92.9%**) | 27/28 (**96.4%**) | **+3.5pp** on synonym/colloquial queries |
 | Recall@3 (in-domain) | 28/28 (**100.0%**) | 28/28 (**100.0%**) | 100% top-3 retrieval |
 | Out-of-Domain Refusal | 2/2 (**100%**) | 2/2 (**100%**) | Zero false-positive hallucinations |
@@ -73,7 +73,7 @@ docker run -p 7860:7860 --env-file .env saudi-rag-api
 ## Known Limitations & Failure Modes
 - **Remote embedding latency:** Hybrid mode adds ~500 ms per query for remote Gemini query embedding compared to sub-millisecond BM25. For ultra-low-latency workloads, caching frequent query embeddings or running a local multilingual model (`BGE-M3` / `multilingual-e5`) would cut p95 latency below 50 ms.
 - **In-memory vector index:** Normalized 256-dim vectors in `data/embeddings.json` keep the container lightweight (<100 MB) and fast for small/medium corpora; for >50k chunks, migrate to PostgreSQL + `pgvector` HNSW indexing.
-- **Educational summaries:** Source passages summarize key articles of Saudi Labor Law, SDAIA AI Ethics/PDPL, and HRDF Hadaf rules for demonstration and should not replace formal legal advice.
+- **Educational summaries:** Source passages summarize key public provisions of Saudi Labor Law, SDAIA AI Ethics/PDPL, and Saudi Cloud/NCA cybersecurity guidelines for demonstration and should not replace formal legal or compliance advice.
 
 ## Milestones
 - [x] **Milestone 1:** FastAPI + Pydantic API, Arabic/English normalizer + BM25 retriever, `pytest` suite, automated Recall@k evals, `Dockerfile`, GitHub Actions CI.
